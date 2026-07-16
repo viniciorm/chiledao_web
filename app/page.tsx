@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const journey = [
   {
@@ -12,6 +12,7 @@ const journey = [
     title: "La innovación comienza con una pregunta.",
     text: "Exploramos nuevas tecnologías y desafíos reales para abrir posibilidades donde antes no las había.",
     image: "/assets/hero-atacama.png",
+    direction: -1,
   },
   {
     number: "02",
@@ -20,6 +21,8 @@ const journey = [
     title: "El conocimiento crece cuando se comparte.",
     text: "Construimos comunidad, identidad y colaboración respetuosa con los territorios.",
     image: "/assets/journey-rapa-nui.png",
+    direction: 1,
+    water: "ocean",
   },
   {
     number: "03",
@@ -28,6 +31,7 @@ const journey = [
     title: "Las soluciones nacen cuando conectamos capacidades.",
     text: "Acercamos talento, universidades, pymes, instituciones y comunidades para crear valor en conjunto.",
     image: "/assets/journey-zona-central.png",
+    direction: -1,
   },
   {
     number: "04",
@@ -36,6 +40,7 @@ const journey = [
     title: "Transformamos conocimiento en acción.",
     text: "Formación, experimentación y prototipos convierten las ideas en soluciones que se pueden probar.",
     image: "/assets/journey-sur.png",
+    direction: 1,
   },
   {
     number: "05",
@@ -44,6 +49,8 @@ const journey = [
     title: "El talento no depende de la distancia.",
     text: "Impulsamos oportunidades y redes más allá de los centros tradicionales de innovación.",
     image: "/assets/journey-patagonia.png",
+    direction: -1,
+    water: "fjord",
   },
   {
     number: "06",
@@ -52,6 +59,8 @@ const journey = [
     title: "Cooperamos para enfrentar los desafíos del futuro.",
     text: "Ciencia, sostenibilidad y tecnología orientadas a un futuro que se construye con mirada de largo plazo.",
     image: "/assets/journey-antartica.png",
+    direction: 1,
+    water: "ice",
   },
 ];
 
@@ -163,6 +172,93 @@ export default function Home() {
 
   const closeMenu = () => setMenuOpen(false);
 
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    if (reducedMotion.matches) {
+      return;
+    }
+
+    const root = document.documentElement;
+    const sceneWraps = Array.from(document.querySelectorAll<HTMLElement>("[data-cinematic-wrap]"));
+    const revealTargets = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".purpose h2, .purpose-copy, .work-item, .journey-intro .shell, .section-heading, .timeline-item, .network-grid, .cooperative-grid, .participation-grid, .faq-grid",
+      ),
+    );
+
+    root.classList.add("motion-ready");
+    revealTargets.forEach((target) => target.classList.add("motion-reveal"));
+
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.16, rootMargin: "0px 0px -8% 0px" },
+    );
+
+    revealTargets.forEach((target) => revealObserver.observe(target));
+
+    let ticking = false;
+
+    const renderScenes = () => {
+      const viewportHeight = window.innerHeight;
+
+      sceneWraps.forEach((wrap) => {
+        const stage = wrap.querySelector<HTMLElement>("[data-cinematic-stage]");
+        const background = wrap.querySelector<HTMLElement>("[data-cinematic-bg]");
+        const copy = wrap.querySelector<HTMLElement>("[data-cinematic-copy]");
+        const index = wrap.querySelector<HTMLElement>("[data-cinematic-index]");
+
+        if (!stage || !background || !copy) {
+          return;
+        }
+
+        const rect = wrap.getBoundingClientRect();
+        const scrollRange = Math.max(1, rect.height - viewportHeight);
+        const progress = Math.min(1, Math.max(0, -rect.top / scrollRange));
+        const direction = Number(stage.dataset.direction ?? 1);
+        const x = (progress - 0.5) * direction * 5.5;
+        const y = (progress - 0.5) * -7;
+        const scale = 1.06 + progress * 0.11;
+
+        background.style.transform = `translate3d(${x}vw, ${y}vh, 0) scale(${scale})`;
+        copy.style.transform = `translate3d(0, ${(0.5 - progress) * 54}px, 0)`;
+
+        if (index) {
+          index.style.transform = `translate3d(0, ${(progress - 0.5) * -90}px, 0)`;
+        }
+
+        stage.style.setProperty("--scene-progress", progress.toFixed(4));
+      });
+
+      ticking = false;
+    };
+
+    const requestRender = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(renderScenes);
+        ticking = true;
+      }
+    };
+
+    renderScenes();
+    window.addEventListener("scroll", requestRender, { passive: true });
+    window.addEventListener("resize", requestRender);
+
+    return () => {
+      window.removeEventListener("scroll", requestRender);
+      window.removeEventListener("resize", requestRender);
+      revealObserver.disconnect();
+      root.classList.remove("motion-ready");
+    };
+  }, []);
+
   return (
     <main>
       <header className="site-header">
@@ -189,24 +285,26 @@ export default function Home() {
         </nav>
       </header>
 
-      <section id="inicio" className="hero" aria-labelledby="hero-title">
-        <img className="hero-media" src="/assets/hero-atacama.png" alt="Paisaje nocturno conceptual del desierto de Atacama" />
-        <div className="hero-shade" />
-        <div className="hero-content shell">
-          <p className="eyebrow">Comunidad tecnológica en proceso de conformación cooperativa</p>
-          <h1 id="hero-title">Conectamos talento y tecnología para transformar Chile.</h1>
-          <p className="hero-copy">
-            Reunimos personas, proyectos e instituciones para impulsar formación, innovación abierta y soluciones colaborativas mediante inteligencia artificial, software y tecnologías descentralizadas.
-          </p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="#proposito">Conoce ChileDAO</a>
-            <a className="text-link" href="#participa">Quiero participar</a>
+      <section id="inicio" className="hero-scroll" aria-labelledby="hero-title" data-cinematic-wrap>
+        <div className="hero" data-cinematic-stage data-direction="-1">
+          <img className="hero-media" data-cinematic-bg src="/assets/hero-atacama.png" alt="Paisaje nocturno conceptual del desierto de Atacama" />
+          <div className="hero-shade" />
+          <div className="hero-content shell" data-cinematic-copy>
+            <p className="eyebrow">Comunidad tecnológica en proceso de conformación cooperativa</p>
+            <h1 id="hero-title">Conectamos talento y tecnología para transformar Chile.</h1>
+            <p className="hero-copy">
+              Reunimos personas, proyectos e instituciones para impulsar formación, innovación abierta y soluciones colaborativas mediante inteligencia artificial, software y tecnologías descentralizadas.
+            </p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#proposito">Conoce ChileDAO</a>
+              <a className="text-link" href="#participa">Quiero participar</a>
+            </div>
           </div>
-        </div>
-        <div className="hero-index" aria-hidden="true">01</div>
-        <div className="hero-footer shell" aria-hidden="true">
-          <span>Tecnología · Cooperación · Impacto</span>
-          <span>Desplaza para explorar</span>
+          <div className="hero-index" data-cinematic-index aria-hidden="true">01</div>
+          <div className="hero-footer shell" aria-hidden="true">
+            <span>Tecnología · Cooperación · Impacto</span>
+            <span>Desplaza para explorar</span>
+          </div>
         </div>
       </section>
 
@@ -246,18 +344,28 @@ export default function Home() {
 
       <section className="journey" aria-label="Recorrido conceptual por Chile">
         {journey.map((stop) => (
-          <article className="journey-stop" key={stop.place}>
-            <img src={stop.image} alt={`Paisaje conceptual de ${stop.place}`} />
-            <div className="journey-shade" />
-            <div className="journey-content shell">
-              <div className="journey-meta">
-                <span>{stop.number}</span>
-                <p>{stop.place}</p>
-              </div>
-              <div className="journey-copy">
-                <p className="eyebrow">{stop.action}</p>
-                <h3>{stop.title}</h3>
-                <p>{stop.text}</p>
+          <article className="journey-stop" key={stop.place} data-cinematic-wrap>
+            <div className="journey-stage" data-cinematic-stage data-direction={stop.direction}>
+              <img className="scene-media" data-cinematic-bg src={stop.image} alt={`Paisaje conceptual de ${stop.place}`} />
+              {stop.water ? (
+                <img
+                  className={`water-flow water-${stop.water}`}
+                  src={stop.image}
+                  alt=""
+                  aria-hidden="true"
+                />
+              ) : null}
+              <div className="journey-shade" />
+              <div className="journey-content shell" data-cinematic-copy>
+                <div className="journey-meta">
+                  <span>{stop.number}</span>
+                  <p>{stop.place}</p>
+                </div>
+                <div className="journey-copy">
+                  <p className="eyebrow">{stop.action}</p>
+                  <h3>{stop.title}</h3>
+                  <p>{stop.text}</p>
+                </div>
               </div>
             </div>
           </article>
