@@ -262,30 +262,33 @@ export default function Home() {
           const isVisible = absDelta <= 1.001;
           const image = scene.querySelector<HTMLElement>("[data-journey-bg]");
           const content = scene.querySelector<HTMLElement>("[data-journey-copy]");
-          const direction = Number(scene.dataset.direction ?? 1);
+          const incomingOpacity = Math.min(1, Math.max(0, (1 - delta) * 1.45));
+          const outgoingOpacity = Math.min(1, Math.max(0.76, 1 - absDelta * 0.24));
 
           scene.style.visibility = isVisible ? "visible" : "hidden";
-          scene.style.opacity = isVisible ? "1" : "0";
+          scene.style.opacity = isVisible
+            ? `${isIncoming ? incomingOpacity : outgoingOpacity}`
+            : "0";
           scene.style.zIndex = isIncoming ? "2" : "1";
           scene.style.clipPath = isIncoming
-            ? `inset(0 0 0 ${Math.min(100, Math.max(0, delta * 100))}%)`
+            ? `inset(${Math.min(100, Math.max(0, delta * 100))}% 0 0 0)`
             : "inset(0)";
           scene.dataset.active = index === activeIndex ? "true" : "false";
 
           if (image) {
-            image.style.transform = `translate3d(${delta * direction * 7}vw, 0, 0) scale(${1.075 + absDelta * 0.035})`;
+            image.style.transform = `translate3d(0, ${delta * 6}vh, 0) scale(${1.07 + absDelta * 0.025})`;
           }
 
           if (content) {
-            const copyOpacity = Math.min(1, Math.max(0, 1 - absDelta * 1.35));
+            const copyOpacity = Math.min(1, Math.max(0, 1 - absDelta * 1.2));
             content.style.opacity = copyOpacity.toFixed(3);
-            content.style.transform = `translate3d(${delta * 10}vw, ${absDelta * 16}px, 0)`;
+            content.style.transform = `translate3d(0, ${delta * 5}vh, 0)`;
           }
         });
 
         routeLabels.forEach((label, index) => {
           const distance = Math.abs(index - scenePosition);
-          label.style.opacity = `${Math.max(0.32, 1 - distance * 0.62)}`;
+          label.style.opacity = `${Math.max(0.56, 1 - distance * 0.44)}`;
         });
 
         if (routeCurrent) {

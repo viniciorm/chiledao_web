@@ -68,7 +68,7 @@ img {
 .brand {
   display: block;
   width: 190px;
-  height: 68px;
+  height: 98px;
   overflow: hidden;
 }
 
@@ -76,7 +76,7 @@ img {
   position: relative;
   display: block;
   width: 190px;
-  height: 68px;
+  height: 98px;
   overflow: hidden;
 }
 
@@ -409,7 +409,7 @@ img {
 
 .journey {
   position: relative;
-  height: calc(var(--journey-scenes) * 112svh);
+  height: calc(var(--journey-scenes) * 160svh);
   background: var(--navy);
 }
 
@@ -495,7 +495,7 @@ img {
   align-items: end;
   gap: 5vw;
   padding-top: 150px;
-  padding-bottom: 10vh;
+  padding-bottom: 17vh;
   will-change: transform;
 }
 
@@ -505,14 +505,17 @@ img {
   right: 0;
   bottom: 24px;
   left: 0;
+  padding: 14px 18px 13px;
+  border: 1px solid rgba(248, 246, 238, 0.16);
+  background: rgba(1, 1, 39, 0.78);
   color: rgba(248, 246, 238, 0.72);
 }
 
 .journey-route-heading {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 12px;
-  font-size: 10px;
+  margin-bottom: 15px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -524,7 +527,7 @@ img {
 
 .journey-route-line {
   position: relative;
-  height: 1px;
+  height: 2px;
   background: rgba(248, 246, 238, 0.3);
 }
 
@@ -533,7 +536,7 @@ img {
   top: 0;
   left: 0;
   width: var(--journey-progress, 0%);
-  height: 1px;
+  height: 2px;
   background: var(--red);
 }
 
@@ -541,8 +544,8 @@ img {
   position: absolute;
   top: 50%;
   left: var(--journey-progress, 0%);
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border: 2px solid var(--white);
   border-radius: 50%;
   background: var(--red);
@@ -553,8 +556,9 @@ img {
 .journey-route-labels {
   display: grid;
   grid-template-columns: repeat(var(--journey-scenes), minmax(0, 1fr));
-  margin-top: 12px;
-  font-size: 9px;
+  margin-top: 17px;
+  color: rgba(248, 246, 238, 0.92);
+  font-size: 10px;
   font-weight: 650;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -917,7 +921,7 @@ img {
   .brand,
   .brand-crop {
     width: 160px;
-    height: 58px;
+    height: 84px;
   }
 
   .brand-crop img {
@@ -1087,14 +1091,14 @@ img {
   }
 
   .journey {
-    height: calc(var(--journey-scenes) * 104svh);
+    height: calc(var(--journey-scenes) * 142svh);
   }
 
   .journey-content {
     grid-template-columns: 1fr;
     align-content: end;
     gap: 30px;
-    padding-bottom: 70px;
+    padding-bottom: 122px;
   }
 
   .journey-meta {
@@ -1115,6 +1119,7 @@ img {
 
   .journey-route {
     bottom: 18px;
+    padding: 12px 14px 11px;
   }
 
   .journey-route-labels {
