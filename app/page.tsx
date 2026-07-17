@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 const journey = [
   {
@@ -181,6 +181,15 @@ export default function Home() {
 
     const root = document.documentElement;
     const sceneWraps = Array.from(document.querySelectorAll<HTMLElement>("[data-cinematic-wrap]"));
+    const journeyTrack = document.querySelector<HTMLElement>("[data-journey-track]");
+    const journeyStage = journeyTrack?.querySelector<HTMLElement>("[data-journey-stage]");
+    const journeyScenes = journeyTrack
+      ? Array.from(journeyTrack.querySelectorAll<HTMLElement>("[data-journey-scene]"))
+      : [];
+    const routeLabels = journeyTrack
+      ? Array.from(journeyTrack.querySelectorAll<HTMLElement>("[data-route-label]"))
+      : [];
+    const routeCurrent = journeyTrack?.querySelector<HTMLElement>("[data-route-current]");
     const revealTargets = Array.from(
       document.querySelectorAll<HTMLElement>(
         ".purpose h2, .purpose-copy, .work-item, .journey-intro .shell, .section-heading, .timeline-item, .network-grid, .cooperative-grid, .participation-grid, .faq-grid",
@@ -236,6 +245,53 @@ export default function Home() {
 
         stage.style.setProperty("--scene-progress", progress.toFixed(4));
       });
+
+      if (journeyTrack && journeyStage && journeyScenes.length > 0) {
+        const rect = journeyTrack.getBoundingClientRect();
+        const scrollRange = Math.max(1, rect.height - viewportHeight);
+        const progress = Math.min(1, Math.max(0, -rect.top / scrollRange));
+        const scenePosition = progress * (journeyScenes.length - 1);
+        const activeIndex = Math.min(journeyScenes.length - 1, Math.round(scenePosition));
+
+        journeyStage.style.setProperty("--journey-progress", `${(progress * 100).toFixed(3)}%`);
+
+        journeyScenes.forEach((scene, index) => {
+          const delta = index - scenePosition;
+          const absDelta = Math.abs(delta);
+          const isIncoming = delta > 0;
+          const isVisible = absDelta <= 1.001;
+          const image = scene.querySelector<HTMLElement>("[data-journey-bg]");
+          const content = scene.querySelector<HTMLElement>("[data-journey-copy]");
+          const direction = Number(scene.dataset.direction ?? 1);
+
+          scene.style.visibility = isVisible ? "visible" : "hidden";
+          scene.style.opacity = isVisible ? "1" : "0";
+          scene.style.zIndex = isIncoming ? "2" : "1";
+          scene.style.clipPath = isIncoming
+            ? `inset(0 0 0 ${Math.min(100, Math.max(0, delta * 100))}%)`
+            : "inset(0)";
+          scene.dataset.active = index === activeIndex ? "true" : "false";
+
+          if (image) {
+            image.style.transform = `translate3d(${delta * direction * 7}vw, 0, 0) scale(${1.075 + absDelta * 0.035})`;
+          }
+
+          if (content) {
+            const copyOpacity = Math.min(1, Math.max(0, 1 - absDelta * 1.35));
+            content.style.opacity = copyOpacity.toFixed(3);
+            content.style.transform = `translate3d(${delta * 10}vw, ${absDelta * 16}px, 0)`;
+          }
+        });
+
+        routeLabels.forEach((label, index) => {
+          const distance = Math.abs(index - scenePosition);
+          label.style.opacity = `${Math.max(0.32, 1 - distance * 0.62)}`;
+        });
+
+        if (routeCurrent) {
+          routeCurrent.textContent = journeyScenes[activeIndex]?.dataset.place ?? "Atacama";
+        }
+      }
 
       ticking = false;
     };
@@ -338,15 +394,27 @@ export default function Home() {
         <div className="shell">
           <p className="section-kicker red">Un recorrido conceptual</p>
           <h2>Chile es diverso, extenso y lleno de desafíos.</h2>
-          <p>La tecnología puede conectarnos para construir soluciones en conjunto.</p>
+          <p>Desde Atacama hasta la Antártica avanzamos por un solo paisaje conceptual: la tecnología puede conectarnos para construir soluciones en conjunto.</p>
         </div>
       </section>
 
-      <section className="journey" aria-label="Recorrido conceptual por Chile">
-        {journey.map((stop) => (
-          <article className="journey-stop" key={stop.place} data-cinematic-wrap>
-            <div className="journey-stage" data-cinematic-stage data-direction={stop.direction}>
-              <img className="scene-media" data-cinematic-bg src={stop.image} alt={`Paisaje conceptual de ${stop.place}`} />
+      <section
+        className="journey"
+        aria-label="Recorrido conceptual continuo por Chile"
+        data-journey-track
+        style={{ "--journey-scenes": journey.length } as CSSProperties}
+      >
+        <div className="journey-film" data-journey-stage>
+          {journey.map((stop) => (
+            <article
+              className="journey-scene"
+              key={stop.place}
+              data-journey-scene
+              data-direction={stop.direction}
+              data-place={stop.place}
+              aria-label={`${stop.place}: ${stop.title}`}
+            >
+              <img className="scene-media" data-journey-bg src={stop.image} alt={`Paisaje conceptual de ${stop.place}`} />
               {stop.water ? (
                 <img
                   className={`water-flow water-${stop.water}`}
@@ -356,7 +424,7 @@ export default function Home() {
                 />
               ) : null}
               <div className="journey-shade" />
-              <div className="journey-content shell" data-cinematic-copy>
+              <div className="journey-content shell" data-journey-copy>
                 <div className="journey-meta">
                   <span>{stop.number}</span>
                   <p>{stop.place}</p>
@@ -367,9 +435,25 @@ export default function Home() {
                   <p>{stop.text}</p>
                 </div>
               </div>
+            </article>
+          ))}
+
+          <div className="journey-route shell" aria-hidden="true">
+            <div className="journey-route-heading">
+              <span data-route-current>Atacama</span>
+              <span>Un territorio · una ruta</span>
             </div>
-          </article>
-        ))}
+            <div className="journey-route-line">
+              <span className="journey-route-progress" />
+              <span className="journey-route-dot" />
+            </div>
+            <div className="journey-route-labels">
+              {journey.map((stop, index) => (
+                <span key={stop.place} data-route-label data-index={index}>{stop.place}</span>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="trayectoria" className="trajectory section-light">

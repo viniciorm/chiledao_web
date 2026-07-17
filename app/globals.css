@@ -407,14 +407,13 @@ img {
   line-height: 1.55;
 }
 
-.journey-stop {
+.journey {
   position: relative;
-  height: 155svh;
-  min-height: 0;
+  height: calc(var(--journey-scenes) * 112svh);
   background: var(--navy);
 }
 
-.journey-stage {
+.journey-film {
   position: sticky;
   top: 0;
   height: 100svh;
@@ -424,7 +423,22 @@ img {
   overflow: hidden;
 }
 
-.journey-stage > .scene-media,
+.journey-scene {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  height: 100%;
+  opacity: 0;
+  overflow: hidden;
+  will-change: clip-path, opacity;
+}
+
+.journey-scene:first-of-type {
+  visibility: visible;
+  opacity: 1;
+}
+
+.journey-scene > .scene-media,
 .water-flow,
 .journey-shade {
   position: absolute;
@@ -433,15 +447,15 @@ img {
   height: 100%;
 }
 
-.journey-stage > .scene-media {
-  z-index: -4;
+.journey-scene > .scene-media {
+  z-index: 0;
   object-fit: cover;
   transform-origin: center center;
   will-change: transform;
 }
 
 .water-flow {
-  z-index: -3;
+  z-index: 1;
   object-fit: cover;
   opacity: 0.2;
   pointer-events: none;
@@ -468,11 +482,13 @@ img {
 }
 
 .journey-shade {
-  z-index: -2;
+  z-index: 2;
   background: rgba(1, 1, 39, 0.5);
 }
 
 .journey-content {
+  position: relative;
+  z-index: 3;
   display: grid;
   min-height: 100svh;
   grid-template-columns: 0.62fr 1.38fr;
@@ -481,6 +497,79 @@ img {
   padding-top: 150px;
   padding-bottom: 10vh;
   will-change: transform;
+}
+
+.journey-route {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 24px;
+  left: 0;
+  color: rgba(248, 246, 238, 0.72);
+}
+
+.journey-route-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.journey-route-heading span:first-child {
+  color: var(--white);
+}
+
+.journey-route-line {
+  position: relative;
+  height: 1px;
+  background: rgba(248, 246, 238, 0.3);
+}
+
+.journey-route-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--journey-progress, 0%);
+  height: 1px;
+  background: var(--red);
+}
+
+.journey-route-dot {
+  position: absolute;
+  top: 50%;
+  left: var(--journey-progress, 0%);
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 22px rgba(243, 30, 50, 0.7);
+  transform: translate(-50%, -50%);
+}
+
+.journey-route-labels {
+  display: grid;
+  grid-template-columns: repeat(var(--journey-scenes), minmax(0, 1fr));
+  margin-top: 12px;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.journey-route-labels span {
+  transition: opacity 180ms linear;
+}
+
+.journey-route-labels span:not(:first-child) {
+  text-align: center;
+}
+
+.journey-route-labels span:last-child {
+  text-align: right;
 }
 
 .journey-meta {
@@ -997,8 +1086,8 @@ img {
     padding: 105px 0 96px;
   }
 
-  .journey-stop {
-    height: 125svh;
+  .journey {
+    height: calc(var(--journey-scenes) * 104svh);
   }
 
   .journey-content {
@@ -1022,6 +1111,14 @@ img {
 
   .journey-copy > p:last-child {
     font-size: 16px;
+  }
+
+  .journey-route {
+    bottom: 18px;
+  }
+
+  .journey-route-labels {
+    display: none;
   }
 
   .section-heading > p:last-child {
@@ -1098,22 +1195,46 @@ img {
     transition-duration: 0.01ms !important;
   }
 
-  .hero-scroll,
-  .journey-stop {
+  .hero-scroll {
     height: 100svh;
   }
 
-  .hero,
-  .journey-stage {
+  .hero {
     position: relative;
   }
 
   .hero-media,
-  .journey-stage > .scene-media,
   .hero-content,
-  .journey-content,
   .hero-index {
     transform: none !important;
+  }
+
+  .journey {
+    height: auto;
+  }
+
+  .journey-film {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+
+  .journey-scene {
+    position: relative;
+    visibility: visible !important;
+    height: 100svh;
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+
+  .journey-scene > .scene-media,
+  .journey-content {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .journey-route {
+    display: none;
   }
 
   .water-flow {
